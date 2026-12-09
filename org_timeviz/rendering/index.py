@@ -489,7 +489,7 @@ def _clock_dashboard_html() -> str:
         const lines = value.split("\\n");
         for (const [index, line] of lines.entries()) {
           const row = document.createElement("span");
-          if (/^[|] GAP +[|]/.test(line)) {
+          if (/^[|] +[|] GAP +[|]/.test(line)) {
             row.className = "clock-gap-row";
           }
           row.textContent = line;
