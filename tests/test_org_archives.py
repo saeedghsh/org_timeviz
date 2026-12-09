@@ -404,8 +404,17 @@ def test_dashboard_reads_active_and_archived_clocks(
     # adds the archived Tuesday call, Wednesday review, and Friday design clocks.
     assert (after.day_total, after.week_total) == (before.day_total, before.week_total)
     assert (after.day_total, after.week_total) == ("11:30", "14:15")
-    assert after.chronological == before.chronological
-    assert "Nested review" in after.chronological
+
+    def entries(report: ClockDashboard) -> list[list[str]]:
+        return [
+            [cell.strip() for cell in line.strip("|").split("|")]
+            for line in report.chronological.splitlines()[2:]
+        ]
+
+    assert [row[1:] for row in entries(after)] == [row[1:] for row in entries(before)]
+    assert [row[:2] for row in entries(after) if row[1] == "Nested review"] == [
+        [archive.name, "Nested review"]
+    ]
     assert _identities(after.overlaps) == _identities(before.overlaps)
     assert [overlap.b.task for overlap in after.overlaps] == [
         "work.org_archive: Nested review",

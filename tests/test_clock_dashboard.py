@@ -187,13 +187,14 @@ def test_render_clock_dashboard_includes_gaps_between_entries(tmp_path: Path) ->
     )
 
     lines = report.chronological.splitlines()
-    gap_lines = [line for line in lines if line.startswith("| GAP")]
-    assert gap_lines == ["| GAP         | 10:00 | 10:30 | 0:30     |"]
+    gap_lines = [line for line in lines if line.startswith("|          | GAP")]
+    assert gap_lines == ["|          | GAP         | 10:00 | 10:30 | 0:30     |"]
     assert (
-        lines.index(gap_lines[0]) == lines.index("| First task  | 09:00 | 10:00 | 1:00     |") + 1
+        lines.index(gap_lines[0])
+        == lines.index("| gaps.org | First task  | 09:00 | 10:00 | 1:00     |") + 1
     )
-    assert lines.index("| Second task | 10:30 | 11:00 | 0:30     |") + 1 == lines.index(
-        "| Third task  | 11:00 | 11:30 | 0:30     |"
+    assert lines.index("| gaps.org | Second task | 10:30 | 11:00 | 0:30     |") + 1 == lines.index(
+        "| gaps.org | Third task  | 11:00 | 11:30 | 0:30     |"
     )
 
 

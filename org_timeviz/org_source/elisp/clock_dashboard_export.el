@@ -125,7 +125,7 @@ Preserve the historical dashboard boundary at 23:59:59, not midnight."
             (right (min end (nth 1 row))))
         (when (< left right)
           (push (list left right (/ (- right left) 60.0) (nth 3 row)
-                      (nth 9 row) (nth 5 row)) rows))))
+                      (nth 9 row) (nth 5 row) (nth 2 row)) rows))))
     ;; The former clocklog collector pushed rows within each file, then sorted
     ;; clipped starts stably: ties retain input file order, descending line.
     (cl-stable-sort
@@ -250,12 +250,12 @@ the interval with the shorter task label."
       (when (and previous-row (< (nth 1 previous-row) (nth 0 row)))
         (let ((gap-start (nth 1 previous-row))
               (gap-end (nth 0 row)))
-          (push (list "GAP"
+          (push (list "" "GAP"
                       (org-timeviz-dashboard--fmt-hhmm gap-start)
                       (org-timeviz-dashboard--fmt-hhmm gap-end)
                       (org-timeviz-dashboard--fmt-dur (/ (- gap-end gap-start) 60.0)))
                 display-rows)))
-      (push (list (org-link-display-format (nth 3 row))
+      (push (list (nth 6 row) (org-link-display-format (nth 3 row))
                   (org-timeviz-dashboard--fmt-hhmm (nth 0 row))
                   (org-timeviz-dashboard--fmt-hhmm (nth 1 row))
                   (org-timeviz-dashboard--fmt-dur (nth 2 row)))
@@ -264,7 +264,7 @@ the interval with the shorter task label."
     (setq display-rows (nreverse display-rows))
     (if display-rows
         (org-timeviz-dashboard--render-table
-         '("Task" "Start" "End" "Duration")
+         '("File" "Task" "Start" "End" "Duration")
          display-rows)
       (format "No clocked intervals on %s." date-str))))
 
