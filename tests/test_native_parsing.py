@@ -128,7 +128,7 @@ def test_chronological_ties_keep_input_file_order_and_reverse_line_order(tmp_pat
         day_total_day=date(2026, 8, 5),
         week_start=date(2026, 8, 3),
     )
-    assert [line.split("|")[2].strip() for line in report.chronological.splitlines()[2:]] == [
+    assert [line.split("|")[-2].strip() for line in report.chronological.splitlines()[2:]] == [
         "Later line",
         "Earlier line",
         "Second file",

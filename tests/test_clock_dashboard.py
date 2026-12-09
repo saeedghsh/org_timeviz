@@ -187,15 +187,13 @@ def test_render_clock_dashboard_includes_gaps_between_entries(tmp_path: Path) ->
     )
 
     lines = report.chronological.splitlines()
-    gap_lines = [line for line in lines if line.startswith("|          | GAP")]
-    assert gap_lines == ["|          | GAP         | 10:00 | 10:30 | 0:30     |"]
-    assert (
-        lines.index(gap_lines[0])
-        == lines.index("| gaps.org | First task  | 09:00 | 10:00 | 1:00     |") + 1
-    )
-    assert lines.index("| gaps.org | Second task | 10:30 | 11:00 | 0:30     |") + 1 == lines.index(
-        "| gaps.org | Third task  | 11:00 | 11:30 | 0:30     |"
-    )
+    assert " ".join(lines[0].split()) == "| File | Start | End | Duration | Task |"
+    assert lines[2:] == [
+        "| gaps.org | 09:00 | 10:00 | 1:00     | First task  |",
+        "|          | 10:00 | 10:30 | 0:30     | GAP         |",
+        "| gaps.org | 10:30 | 11:00 | 0:30     | Second task |",
+        "| gaps.org | 11:00 | 11:30 | 0:30     | Third task  |",
+    ]
 
 
 def _render_dashboard(tmp_path: Path, org_texts: dict[str, str]) -> ClockDashboard:
