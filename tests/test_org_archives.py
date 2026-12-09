@@ -412,7 +412,7 @@ def test_dashboard_reads_active_and_archived_clocks(
         ]
 
     assert [row[1:] for row in entries(after)] == [row[1:] for row in entries(before)]
-    assert [row[:2] for row in entries(after) if row[1] == "Nested review"] == [
+    assert [[row[0], row[-1]] for row in entries(after) if row[-1] == "Nested review"] == [
         [archive.name, "Nested review"]
     ]
     assert _identities(after.overlaps) == _identities(before.overlaps)

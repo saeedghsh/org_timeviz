@@ -250,21 +250,23 @@ the interval with the shorter task label."
       (when (and previous-row (< (nth 1 previous-row) (nth 0 row)))
         (let ((gap-start (nth 1 previous-row))
               (gap-end (nth 0 row)))
-          (push (list "" "GAP"
+          (push (list ""
                       (org-timeviz-dashboard--fmt-hhmm gap-start)
                       (org-timeviz-dashboard--fmt-hhmm gap-end)
-                      (org-timeviz-dashboard--fmt-dur (/ (- gap-end gap-start) 60.0)))
+                      (org-timeviz-dashboard--fmt-dur (/ (- gap-end gap-start) 60.0))
+                      "GAP")
                 display-rows)))
-      (push (list (nth 6 row) (org-link-display-format (nth 3 row))
+      (push (list (nth 6 row)
                   (org-timeviz-dashboard--fmt-hhmm (nth 0 row))
                   (org-timeviz-dashboard--fmt-hhmm (nth 1 row))
-                  (org-timeviz-dashboard--fmt-dur (nth 2 row)))
+                  (org-timeviz-dashboard--fmt-dur (nth 2 row))
+                  (org-link-display-format (nth 3 row)))
             display-rows)
       (setq previous-row row))
     (setq display-rows (nreverse display-rows))
     (if display-rows
         (org-timeviz-dashboard--render-table
-         '("File" "Task" "Start" "End" "Duration")
+         '("File" "Start" "End" "Duration" "Task")
          display-rows)
       (format "No clocked intervals on %s." date-str))))
 
