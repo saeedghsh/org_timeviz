@@ -428,7 +428,12 @@ def _clock_dashboard_html() -> str:
     <article class="clock-report">
       <div class="clock-report-heading">
         <h2>Chronological entries</h2>
-        <label>Day <input id="clock-day" type="date" /></label>
+        <div class="clock-date-controls">
+          <label for="clock-day">Day</label>
+          <button type="button" data-days="-1" aria-label="Previous day">←</button>
+          <input id="clock-day" type="date" />
+          <button type="button" data-days="1" aria-label="Next day">→</button>
+        </div>
       </div>
       <pre><code id="clock-chronological">Loading...</code></pre>
     </article>
@@ -436,7 +441,12 @@ def _clock_dashboard_html() -> str:
     <article class="clock-report compact-clock-report">
       <div class="clock-report-heading">
         <h2>Total time logged — day</h2>
-        <label>Day <input id="clock-day-total-date" type="date" /></label>
+        <div class="clock-date-controls">
+          <label for="clock-day-total-date">Day</label>
+          <button type="button" data-days="-1" aria-label="Previous day">←</button>
+          <input id="clock-day-total-date" type="date" />
+          <button type="button" data-days="1" aria-label="Next day">→</button>
+        </div>
       </div>
       <pre><code id="clock-day-total">Loading...</code></pre>
     </article>
@@ -444,7 +454,12 @@ def _clock_dashboard_html() -> str:
     <article class="clock-report compact-clock-report">
       <div class="clock-report-heading">
         <h2>Total time logged — week</h2>
-        <label>Week containing <input id="clock-week-date" type="date" /></label>
+        <div class="clock-date-controls">
+          <label for="clock-week-date">Week containing</label>
+          <button type="button" data-days="-7" aria-label="Previous week">←</button>
+          <input id="clock-week-date" type="date" />
+          <button type="button" data-days="7" aria-label="Next week">→</button>
+        </div>
       </div>
       <pre><code id="clock-week-total">Loading...</code></pre>
     </article>
@@ -596,7 +611,9 @@ def _clock_dashboard_html() -> str:
         }
       }
 
+      let latestRequest = 0;
       async function loadClockDashboard() {
+        const request = ++latestRequest;
         setAll("Loading...");
         approvalStatus.textContent = "";
         refreshButton.disabled = true;
@@ -613,6 +630,7 @@ def _clock_dashboard_html() -> str:
             throw new Error(`server returned HTTP ${response.status}`);
           }
           const payload = await response.json();
+          if (request !== latestRequest) return;
           suspects.textContent = payload.suspects;
           overlaps = payload.overlaps;
           renderApprovalSettings(payload.overlap_approvals);
@@ -623,10 +641,11 @@ def _clock_dashboard_html() -> str:
           dashboardStatus.textContent = "";
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
+          if (request !== latestRequest) return;
           setAll(`Clock dashboard failed: ${message}`);
           dashboardStatus.textContent = `Refresh failed: ${message}`;
         } finally {
-          refreshButton.disabled = false;
+          if (request === latestRequest) refreshButton.disabled = false;
         }
       }
 
@@ -634,6 +653,18 @@ def _clock_dashboard_html() -> str:
       dayInput.value = localDateValue(now);
       dayTotalDateInput.value = localDateValue(now);
       weekDateInput.value = localDateValue(now);
+
+      for (const controls of document.querySelectorAll(".clock-date-controls")) {
+        const input = controls.querySelector("input");
+        for (const button of controls.querySelectorAll("button")) {
+          button.disabled = window.location.protocol === "file:";
+          button.addEventListener("click", () => {
+            if (!input.value) input.value = localDateValue(new Date());
+            input.stepUp(Number(button.dataset.days));
+            loadClockDashboard();
+          });
+        }
+      }
 
       if (window.location.protocol === "file:") {
         dayInput.disabled = true;
@@ -843,6 +874,7 @@ $body
     .clock-report { margin: 0 0 22px 0; }
     .compact-clock-report { max-width: 720px; }
     .clock-report-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .clock-date-controls { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
     .clock-report-heading label { white-space: nowrap; }
     .clock-report-heading input { margin-left: 6px; }
     .clock-report pre { overflow-x: auto; margin: 8px 0 0 0; padding: 12px; background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; }
